@@ -1,0 +1,187 @@
+package com.example.variables92
+/**
+ * Project: Variables92
+ * From: com.example.variables92
+ * Created by: julia
+ * On: 23/6/2026
+ * All rights reserved: 2026
+
+ */
+
+val participantes = mutableListOf<String>()
+val puntosParticipantes = mutableListOf<MutableList<Double>>()
+
+val categoriasArr = arrayOf("Leyenda", "Experto", "Competidor", "Novato")
+
+fun main() {
+    while (true) {
+        mostrarMenu()
+        val op = readln()
+        when (op) {
+            "1" -> registrarParticipante()
+            "2" -> registrarPuntos()
+            "3" -> consultarParticipantes()
+            "4" -> mostrarEstadisticas()
+            "5" -> if (confirmarSalida()) return
+            "6" -> buscarDestacados()
+            else -> println("Opción no válida.")
+        }
+    }
+}
+
+fun mostrarMenu() {
+    println("\n===== SISTEMA DE VENTAS =====")
+    println("1. Registrar Participante")
+    println("2. Registrar Puntos")
+    println("3. Consultar Jugador")
+    println("4. Mostrar estadísticas")
+    println("5. Salir")
+    println("6. Buscar destacados")
+    print("Seleccione una opción: ")
+}
+
+fun registrarParticipante() {
+    print("Nombre del jugador: ")
+    val nombre = readln().trim()
+    if (nombre.isEmpty()) {
+        println("Nombre no puede estar vacío.")
+        return
+    }
+    if (existeJugador(nombre)) {
+        println("El jugador está registrado.")
+    } else {
+        participantes.add(nombre)
+        puntosParticipantes.add(mutableListOf())
+        println("Jugador registrado.")
+    }
+}
+
+fun registrarPuntos() {
+    if (participantes.isEmpty()) {
+        println("No hay jugadores registrados.")
+        return
+    }
+    println("Participantes: $participantes")
+    print("Nombre del jugador: ")
+    val nombre = readln()
+    val index = participantes.indexOf(nombre)
+    
+    if (index == -1) {
+        println("El jugador no existe.")
+        return
+    }
+
+    while (true) {
+        print("Monto de puntos: ")
+        val monto = readln().toDoubleOrNull() ?: 0.0
+        if (monto > 0) {
+            puntosParticipantes[index].add(monto)
+            println("Puntos registrados.")
+            break
+        } else {
+            println("Puntos invalidos.")
+            continue
+        }
+    }
+}
+
+fun consultarParticipantes() {
+    print("Nombre del jugador: ")
+    val nombre = readln()
+    val index = participantes.indexOf(nombre)
+    
+    if (index != -1) {
+        val lista = puntosParticipantes[index]
+        val total = lista.sum()
+        val cant = lista.size
+        
+        println("\nNombre: $nombre")
+        println("Puntaje: $total")
+        println("Promedio de puntos: ${calcularPromedio(total, cant)}")
+
+    } else {
+        println("Jugador no encontrado.")
+    }
+}
+
+fun mostrarEstadisticas() {
+    if (participantes.isEmpty()) {
+        println("Sin datos suficientes.")
+        return
+    }
+
+    var totalGlobal = 0.0
+    var totalPuntosCont = 0
+    var mejorJugador = ""
+    var mejorPuntaje = -1.0
+    var peorJugador = ""
+    var peorPuntaje = Double.MAX_VALUE
+
+    var cLey = 0; var cExp = 0; var cCom = 0; var cNov = 0
+
+    for (i in participantes.indices) {
+        val totalV = puntosParticipantes[i].sum()
+        totalGlobal += totalV
+        totalPuntosCont += puntosParticipantes[i].size
+        
+        if (totalV > mejorPuntaje) {
+            mejorPuntaje = totalV
+            mejorJugador = participantes[i]
+        }
+        if (totalV < peorPuntaje) {
+            peorPuntaje = totalV
+            peorJugador = participantes[i]
+        }
+
+        if (totalV >= 1000) cLey++
+        else if (totalV >= 500) cExp++
+        else if (totalV >= 200) cCom++
+        else cNov++
+    }
+
+    println("\n===== REPORTE GENERAL =====")
+    println("Total Jugadores: ${participantes.size}")
+    println("Total de puntos general: $totalGlobal")
+    println("Promedio general: ${calcularPromedio(totalGlobal, participantes.size)}")
+    
+    println("\nJugadores con mayor puntaje: $mejorJugador ($mejorPuntaje)")
+    println("Jugadores con menor puntaje: $peorJugador ($peorPuntaje)")
+    
+    println("\nCategorías:")
+    println("${categoriasArr[0]}: $cLey")
+    println("${categoriasArr[1]}: $cExp")
+    println("${categoriasArr[2]}: $cCom")
+    println("${categoriasArr[3]}: $cNov")
+}
+
+fun buscarDestacados() {
+    var totalGlobal = 0.0
+    for (list in puntosParticipantes) totalGlobal += list.sum()
+    val promedioGral = if (participantes.isNotEmpty()) totalGlobal / participantes.size else 0.0
+    
+    println("\nPromedio General: $promedioGral")
+    println("Jugadores destacados (Puntos > Promedio):")
+    for (i in participantes.indices) {
+        val totalV = puntosParticipantes[i].sum()
+        if (totalV > promedioGral) {
+            println("- ${participantes[i]}: $totalV")
+        }
+    }
+}
+
+fun confirmarSalida(): Boolean {
+    print("¿Está seguro de salir? S/N: ")
+    return readln().uppercase() == "S"
+}
+
+fun existeJugador(nombre: String): Boolean {
+    return participantes.contains(nombre)
+}
+
+fun calcularPromedio(total: Double, cantidad: Int): Double {
+    return if (cantidad > 0) total / cantidad else 0.0
+}
+
+
+
+
